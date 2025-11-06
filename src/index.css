@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+* {
+  scroll-behavior: smooth;
+}
+
+@layer utilities {
+  .gradient-button {
+    background: linear-gradient(to right, #E6D9FF, #FFD6E8);
+    color: #1f2937;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    border-radius: 9999px;
+    transition: all 0.3s;
+  }
+  
+  .gradient-button:hover {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    transform: scale(1.05);
+  }
+}
+
