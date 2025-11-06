@@ -1,0 +1,2 @@
+This is a placeholder for the profile picture.
+To use a real image, replace /public/mahika.jpg with your actual photo.
