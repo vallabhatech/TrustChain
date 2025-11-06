@@ -63,10 +63,15 @@ To enable the contact form:
 1. Sign up at [EmailJS](https://www.emailjs.com/)
 2. Create an email service
 3. Create an email template
-4. Update the credentials in `src/sections/Contact.jsx`:
-   - Replace `YOUR_SERVICE_ID`
-   - Replace `YOUR_TEMPLATE_ID`
-   - Replace `YOUR_PUBLIC_KEY`
+4. Copy `.env.example` to `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+5. Update the credentials in `.env`:
+   - `VITE_EMAILJS_SERVICE_ID`
+   - `VITE_EMAILJS_TEMPLATE_ID`
+   - `VITE_EMAILJS_PUBLIC_KEY`
+6. Uncomment the EmailJS code in `src/sections/Contact.jsx`
 
 ## 🏗️ Build for Production
 

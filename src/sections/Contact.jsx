@@ -29,19 +29,22 @@ const Contact = () => {
     setStatus({ type: '', message: '' });
 
     try {
-      // Replace these with your EmailJS credentials
+      // EmailJS credentials from environment variables
       // To use EmailJS:
       // 1. Sign up at https://www.emailjs.com/
-      // 2. Create an email service
-      // 3. Create an email template
-      // 4. Replace the IDs below
+      // 2. Create an email service and template
+      // 3. Copy .env.example to .env and add your credentials
       
-      const serviceId = 'YOUR_SERVICE_ID';
-      const templateId = 'YOUR_TEMPLATE_ID';
-      const publicKey = 'YOUR_PUBLIC_KEY';
+      const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+      const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+      const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
-      // Uncomment the following line when you have EmailJS credentials
-      // await emailjs.sendForm(serviceId, templateId, formRef.current, publicKey);
+      // Uncomment the following lines when you have EmailJS credentials
+      // if (serviceId && templateId && publicKey) {
+      //   await emailjs.sendForm(serviceId, templateId, formRef.current, publicKey);
+      // } else {
+      //   throw new Error('EmailJS credentials not configured');
+      // }
       
       // For demo purposes, simulate success
       await new Promise(resolve => setTimeout(resolve, 1000));
