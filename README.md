@@ -6,7 +6,9 @@ A responsive, modern portfolio website built with React, Tailwind CSS, and Frame
 
 - **Responsive Design**: Works beautifully on all devices
 - **Smooth Animations**: Powered by Framer Motion
-- **Pastel Color Theme**: Clean and modern aesthetic
+- **Pastel Color Theme**: Clean and moder
+-
+- n aesthetic
 - **Smooth Scrolling**: Enhanced user experience
 - **Contact Form**: Integrated with EmailJS
 - **SEO Optimized**: Meta tags and semantic HTML
