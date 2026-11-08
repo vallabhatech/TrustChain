@@ -45,7 +45,7 @@ describe("Certificate SHA-256 utility", function () {
   it("should read a PDF-like file and hash its exact bytes from disk", function () {
     const directory = mkdtempSync(join(tmpdir(), "trustchain-"));
     const filePath = join(directory, "sample-certificate.pdf");
-    const fileBytes = Buffer.from("%PDF-1.7\\nTrustChain test PDF bytes\\n", "utf8");
+    const fileBytes = Buffer.from("%PDF-1.7\nTrustChain test PDF bytes\n", "utf8");
 
     try {
       writeFileSync(filePath, fileBytes);
