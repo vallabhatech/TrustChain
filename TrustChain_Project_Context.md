@@ -1165,4 +1165,38 @@ Ask the user to run the three commands above and share the complete output. Conf
 
 Only after this succeeds should the next milestone consider a persistent verification workflow. Keep file contents off-chain and do not move to Sepolia or backend-held signing keys without explicit design discussion and approval.
 
+
+
+## Bug fix — 8 November 2026 (Hardhat 3 script arguments)
+
+The user ran the PDF issuance script and it attempted to open E:\trustchain\run. Root cause: the script read process.argv[2], but Hardhat 3 places its own CLI arguments there (including the run command). It was incorrect to interpret that value as a user-supplied PDF path.
+
+### Fix committed
+
+- File: scripts/issuePdfCertificate.ts
+- Commit: 8d46a6597f33d151dfc2377bdb24b1c65c3bc2f9
+- The script no longer reads process.argv for the PDF path.
+- It now reads process.env.CERTIFICATE_PATH when provided; otherwise it uses certificates/sample-certificate.pdf.
+- It checks that the resolved file exists and gives a clearer error if it does not.
+
+### Updated run instructions
+
+Default sample file:
+
+    git pull origin main
+    npx hardhat run scripts/issuePdfCertificate.ts --network hardhatMainnet
+
+Custom PDF path in PowerShell:
+
+    $env:CERTIFICATE_PATH = "certificates\sample-certificate.pdf"
+    npx hardhat run scripts/issuePdfCertificate.ts --network hardhatMainnet
+
+Replace the environment variable value with the actual PDF path. Clear it after the run if desired:
+
+    Remove-Item Env:CERTIFICATE_PATH
+
+### Verification status
+
+The fix is committed and the context file is updated. The user must still pull and run the script. Do not mark the PDF-to-blockchain workflow as locally verified until successful terminal output is received.
+
 **End of TrustChain project context.**
