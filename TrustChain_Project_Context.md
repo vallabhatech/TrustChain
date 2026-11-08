@@ -921,4 +921,144 @@ This handoff was prepared from the user's supplied conversation text about selec
 
 When the conversation contains an instruction or code snippet but no proof that it was executed, this document labels it as **provided**, **planned**, or **unverified** rather than **completed**.
 
+---
+
+## Latest verified update — 8 November 2026
+
+## Latest verified update — 8 November 2026
+
+> This section is the newest authoritative status and supersedes any older pending/unverified statements in the historical handoff sections above. Older sections are retained as project history.
+
+### Current repository and workflow
+
+- GitHub repository: `vallabhatech/mahi`, branch: `main`.
+- Local project path reported by the user: `E:\\trustchain`.
+- Toolchain: Hardhat 3, TypeScript, Mocha, Ethers.js, Solidity compiler 0.8.34, OpenZeppelin Contracts 5.x.
+- User's working rule: update this context document during every TrustChain milestone. Do not wait for the user to request it. Keep the document as the durable source of truth and distinguish committed code from user-verified local execution.
+- Work in small milestones. Do not deploy publicly, alter secrets, or make unrelated repository changes without explicit approval.
+
+### Confirmed current implementation
+
+| File | Current purpose | Status |
+|---|---|---|
+| `contracts/TrustChain.sol` | Multi-college issuer registration, certificate issuance, issuer-only revocation, verification | Present in GitHub; user reports local deployment and tests successful |
+| `test/TrustChain.ts` | Multi-college contract tests | User-confirmed passing |
+| `scripts/deploy.ts` | Local deployment demonstration | User-confirmed successful on `hardhatMainnet` |
+| `scripts/hashCertificate.ts` | Reads sample PDF and prints SHA-256 digest | User-confirmed successful |
+| `src/utils/certificateHash.ts` | Reusable SHA-256 hash utility over exact file bytes | Committed to main |
+| `test/certificateHash.ts` | SHA-256 utility unit tests | User-confirmed passing |
+| `test/certificateIssuance.integration.ts` | Contract + SHA-256 integration tests for issuance, tamper detection and revocation | Committed to main; local test result pending at time of this update |
+
+### SHA-256 implementation
+
+The utility `src/utils/certificateHash.ts` exports `hashCertificateBytes(fileBytes: Uint8Array)`, which uses Node.js `node:crypto` SHA-256 and returns a 0x-prefixed 64-hex-character digest (32 bytes), suitable for Solidity's `bytes32` parameter.
+
+The sample script `scripts/hashCertificate.ts` reads:
+`certificates/sample-certificate.pdf`
+
+User-confirmed terminal output:
+
+```text
+Certificate: certificates/sample-certificate.pdf
+File Size: 264583 bytes
+SHA-256 Hash: 0x4590bd6470e991d14356ad8988b50b59ccbc6ee213061a6e2bd339a9ae480235
+```
+
+The user confirmed that this output matched the earlier run for the same exact PDF bytes. The PDF itself is local; do not assume it is committed to GitHub.
+
+### Confirmed test history
+
+The user ran `npx hardhat test` after pulling the SHA-256 utility and test commit. Exact summary:
+
+```text
+12 passing (264ms)
+
+15 passing (3 solidity, 12 mocha)
+```
+
+Breakdown:
+- 3 Solidity Counter tests.
+- 2 existing Counter Mocha tests.
+- 6 TrustChain multi-college Mocha tests.
+- 4 SHA-256 utility Mocha tests.
+
+All 15 passed in the user's local environment.
+
+### Confirmed local deployment
+
+The user ran:
+
+```powershell
+npx hardhat run scripts/deploy.ts --network hardhatMainnet
+```
+
+Observed output included:
+- Contract deployed at `0x5FbDB2315678afecb367f032d93F642f64180aa3`.
+- Demo certificate ID: `TC-2026-001`.
+- Issuance succeeded.
+- Verification returned `true`.
+- Certificate details were printed and `Revoked: false`.
+
+This is a simulated Hardhat network deployment, not a persistent Sepolia/public deployment. The local address is ephemeral and must not be presented as a public contract address.
+
+### GitHub commits made during SHA-256 milestone
+
+These commits were created directly on `main`:
+
+| Commit | Change |
+|---|---|
+| `40076eb31d51d9a4b565f914ea7a3aa6624efb44` | Add reusable SHA-256 certificate hashing utility |
+| `26167f9f1e0941e129f730db0b238bfa94bb3a0a` | Add SHA-256 utility tests |
+| `1c0217ec7739392bc0980ef6d04d2218eb017712` | Refactor hash script to reuse the utility |
+| `5907d0845eb8c5c111bf3b6706e8d7e96b8d4ddc` | Add SHA-256/TrustChain integration tests |
+
+The user pulled and locally verified the first three changes, including all 15 tests and the PDF hashing script. The integration test file was committed afterward; its local test run has not yet been reported.
+
+### New integration tests committed; local verification pending
+
+File: `test/certificateIssuance.integration.ts`
+
+It contains three tests:
+1. Hash sample document bytes with SHA-256, issue the digest through a registered college, and verify the certificate.
+2. Confirm a modified document has a different digest and does not verify against the original on-chain record.
+3. Confirm a SHA-256 certificate becomes invalid after the issuing college revokes it.
+
+The tests use in-memory sample bytes, not the user's actual PDF. The real PDF hashing script was separately verified.
+
+**Next exact user action:**
+
+```powershell
+git pull origin main
+npx hardhat test
+```
+
+Expected result if all tests pass: 15 Mocha tests + 3 Solidity tests = 18 total. Ask the user to share the complete output. Do not claim these three integration tests passed until their local output confirms it.
+
+### Current milestone tracker
+
+- [x] TrustChain concept and Hardhat 3 project setup.
+- [x] Multi-college TrustChain contract present.
+- [x] Solidity compilation confirmed.
+- [x] Local Hardhat simulated deployment and demo issue/verify confirmed by user.
+- [x] Multi-college TrustChain tests: 6 passing.
+- [x] SHA-256 utility implemented and committed.
+- [x] SHA-256 unit tests: 4 passing.
+- [x] Real sample PDF hashing verified locally; digest recorded above.
+- [x] SHA-256 integration tests added and committed.
+- [ ] User pulls and verifies the 3 new integration tests (expected total: 18).
+- [ ] Connect actual PDF file bytes to an end-to-end issuance flow.
+- [ ] Design backend API and issuer wallet/signing boundary.
+- [ ] Decide secure off-chain document storage and metadata persistence.
+- [ ] Add verification API/workflow for uploaded/presented files.
+- [ ] Add further contract edge-case tests and improve revert assertions.
+- [ ] Sepolia deployment (not yet done; wait for explicit readiness/approval).
+- [ ] Frontend, wallet UX, student/recruiter workflows and QR flow.
+
+### Important architecture note for the next milestone
+
+The SHA-256 utility is currently a reusable local Node.js function and a test helper. It is not yet an upload API, database, storage service, or complete backend. The next milestone should connect actual PDF bytes to the already-working hash utility and contract flow in a small, testable step. Keep documents off-chain. Do not place student personal information or certificate contents on a public blockchain. Before building a backend that signs transactions, decide whether issuance is signed directly by the college's wallet (recommended trust boundary) or by a backend-held issuer key; never store a college private key casually in application code.
+
+**End of latest verified update.**
+
+
 **End of TrustChain project context.**
