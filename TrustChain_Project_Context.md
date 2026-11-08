@@ -1109,4 +1109,60 @@ The command reported `No contracts to compile`, which is consistent with no Soli
 
 Connect actual PDF file bytes—not just in-memory test bytes—to a local issuance/verification workflow. Keep this as a small milestone: read a PDF, hash its exact bytes with the existing utility, issue that hash through the existing authorized college flow, and verify the same file. Add tests for the file-to-hash boundary. Do not begin public Sepolia deployment or introduce a backend-held private key as part of this step.
 
+
+
+## Latest implementation update — 8 November 2026 (local PDF issuance workflow)
+
+> This section records the next implementation milestone. The code has been committed to main, but the user has not yet run the new PDF-to-contract command or the expanded test suite. Do not describe this milestone as locally verified until the user shares the terminal output.
+
+### What changed
+
+| File | Change | Status |
+|---|---|---|
+| src/utils/certificateHash.ts | Added hashCertificateFile(filePath), which reads exact file bytes, rejects an empty file, and returns { hash, fileSize }; existing byte-level SHA-256 helper remains | Committed |
+| test/certificateHash.ts | Added disk-backed PDF-like byte hashing test and empty-file rejection test | Committed; local run pending |
+| scripts/issuePdfCertificate.ts | Added an end-to-end local demo: read PDF, calculate SHA-256, deploy TrustChain to a local simulated chain, register a demo college signer, issue the digest, and verify it | Committed; local run pending |
+
+### How to run after pulling
+
+    git pull origin main
+    npx hardhat test
+    npx hardhat run scripts/issuePdfCertificate.ts --network hardhatMainnet
+
+The issuance script defaults to certificates/sample-certificate.pdf, the sample path used by the earlier local hashing script. It also accepts a file path as its first script argument when invoked through the Hardhat runner, if needed.
+
+### Expected test count
+
+The previous verified baseline was 18 total tests (3 Solidity + 15 Mocha). Two new file-boundary tests were added, so the expected total is 20 passing (3 Solidity, 17 Mocha). This is an expectation, not a confirmed result.
+
+### What the local PDF demo does
+
+1. Reads the PDF as binary bytes (does not convert it to text).
+2. Computes SHA-256 and formats it as a bytes32-compatible 0x-prefixed 64-hex-character value.
+3. Starts a fresh local Hardhat simulated network connection.
+4. Deploys the current TrustChain contract.
+5. Registers a local demo college account.
+6. Issues the PDF digest from that registered college account.
+7. Queries the contract and confirms the same digest is valid.
+
+The script uses only Hardhat's local test accounts. It does not require a real private key, external RPC, IPFS, backend, or public deployment. The local contract address and chain state are temporary.
+
+### Commits for this milestone
+
+- a33ac79eda189ef94b958d21e115d7df04137a87 — add file-path SHA-256 helper.
+- c17df51a6849663fdc583aa5db262b02e7cc8f9f — initial disk-file test update (superseded by the corrected test below).
+- 1b932b37025df3d8c9a8c285ad26cb982fa5ad0e — add local PDF issuance demo.
+- bce251036cee3164e6a1c9271f03de85481e9434 — tidy local demo.
+- 5617569d9d9ae1a11a104bc85b7e0d7da514480c — initial PDF test newline adjustment (superseded by corrected test below).
+- ff064e5cc22788aad61a6c5af43d9be3c7b027c3 — correct output newline escapes in demo.
+- b9b0e347bd8d2d088516132c9cbdaf0a322f0c6d — finalize disk-file hashing tests.
+
+### Next verification checkpoint
+
+Ask the user to run the three commands above and share the complete output. Confirm:
+- all 20 tests pass;
+- the PDF script prints the expected file path, byte count, SHA-256 digest, local contract address, college wallet, transaction hash, and Certificate Valid: true.
+
+Only after this succeeds should the next milestone consider a persistent verification workflow. Keep file contents off-chain and do not move to Sepolia or backend-held signing keys without explicit design discussion and approval.
+
 **End of TrustChain project context.**
