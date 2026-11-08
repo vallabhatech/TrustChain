@@ -1288,3 +1288,111 @@ The user did not provide the exact terminal summary in this message, so record t
 ### Next recommended milestone
 
 Move from the local script demonstration toward a backend/API design, but first define the trust boundary: the college should ideally sign issuance transactions with its own wallet, while the backend handles validation, file hashing, storage coordination, and metadata. Keep certificate files and student personal information off-chain. Do not introduce backend-held issuer private keys or deploy publicly without an explicit design decision and user approval.
+
+
+## Backend foundation — 8 November 2026 (first API scaffold committed; local verification pending)
+
+The user approved moving to the backend foundation after the actual-PDF issuance workflow and expanded test suite passed.
+
+### Architecture decisions for the first backend milestone
+
+- Keep the backend inside the existing repository as a separate `backend/` package. This preserves the Hardhat project at the repository root and avoids mixing backend runtime dependencies into the smart-contract toolchain.
+- Use Express 5 + TypeScript for the initial HTTP API.
+- Reuse the existing SHA-256 helper at `src/utils/certificateHash.ts`; do not create a second hashing implementation.
+- First API milestone is deliberately stateless: receive a PDF in memory, validate its PDF signature, hash the exact bytes, return the SHA-256 digest and file size, and discard the uploaded bytes.
+- Upload limit: 10 MiB, one file per request.
+- No database, permanent file storage, authentication, wallet signing, or blockchain transaction is implemented in this scaffold yet.
+- The backend must not hold a college's private key. The intended trust boundary is that the authorized college wallet signs issuance transactions; the backend can validate requests, hash files, coordinate storage and persist non-sensitive metadata.
+- Student personal information and certificate files must remain off-chain.
+
+### Files committed to main
+
+| File | Purpose | Status |
+|---|---|---|
+| `backend/package.json` | Isolated backend package with Express, Multer, TypeScript, and TSX scripts | Committed; install/build pending |
+| `backend/tsconfig.json` | TypeScript NodeNext configuration that includes the shared hash utility | Committed; build pending |
+| `backend/src/server.ts` | Express server, JSON middleware, health endpoint, certificate router, JSON 404 | Committed; run pending |
+| `backend/src/routes/certificates.ts` | In-memory PDF upload endpoint; checks PDF magic signature; hashes bytes using the shared SHA-256 helper | Committed; run pending |
+| `backend/.env.example` | Documents optional PORT setting | Committed |
+| `.gitignore` | Ignores backend node_modules, build output and local .env | Committed |
+
+### Initial API contract
+
+**Health check**
+
+`GET /health`
+
+Expected response:
+
+```json
+{
+  "status": "ok",
+  "service": "trustchain-backend"
+}
+```
+
+**Hash uploaded PDF**
+
+`POST /api/certificates/hash`
+
+- Content type: `multipart/form-data`
+- File field: `certificate`
+- Maximum file size: 10 MiB
+- The route checks the leading `%PDF-` signature. MIME type and filename alone are not trusted.
+- File bytes are held in memory only; nothing is written to disk or external storage.
+
+Successful response shape:
+
+```json
+{
+  "algorithm": "SHA-256",
+  "hash": "0x...",
+  "fileSizeBytes": 12345,
+  "stored": false,
+  "message": "PDF hashed successfully. The file was processed in memory and not stored."
+}
+```
+
+Invalid/missing files return a JSON error response. The endpoint does not issue a blockchain transaction.
+
+### Run locally after pulling
+
+From PowerShell:
+
+```powershell
+cd E:\\trustchain
+git pull origin main
+cd backend
+npm install
+npm run dev
+```
+
+The API should listen at `http://127.0.0.1:4000` by default.
+
+Test health in another PowerShell window:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:4000/health
+```
+
+Test PDF hashing (replace the path if needed):
+
+```powershell
+curl.exe -X POST -F "certificate=@..\\certificates\\sample-certificate.pdf;type=application/pdf" http://127.0.0.1:4000/api/certificates/hash
+```
+
+Expected hash for the currently verified sample PDF is:
+
+`0x4590bd6470e991d14356ad8988b50b59ccbc6ee213061a6e2bd339a9ae480235`
+
+Also run the TypeScript build from the `backend` directory:
+
+```powershell
+npm run build
+```
+
+### Verification status and next checkpoint
+
+The scaffold is committed to GitHub, but it has not been installed, built, or run in the user's local environment yet. Do not claim the API works until the user shares the output of `npm run build`, the health check, and the PDF hash request.
+
+After local verification, the next backend milestone should add persistent metadata and storage design only after selecting a database and file-storage provider. Authentication and college onboarding should be designed before exposing issuer operations. Never add a backend-held college private key.
