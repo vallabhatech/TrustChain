@@ -1061,4 +1061,52 @@ The SHA-256 utility is currently a reusable local Node.js function and a test he
 **End of latest verified update.**
 
 
+
+
+## Latest verified update — 8 November 2026 (integration tests)
+
+> This is the newest verification record. It supersedes the earlier note above that the three SHA-256 integration tests were still pending.
+
+### User-confirmed local test result
+
+The user pulled the latest changes and ran:
+
+```powershell
+npx hardhat test
+```
+
+The terminal output ended with:
+
+```text
+15 passing (301ms)
+
+18 passing (3 solidity, 15 mocha)
+```
+
+**Result: all 18 tests passed locally.**
+
+Breakdown:
+- 3 Solidity Counter tests.
+- 2 existing Counter Mocha tests.
+- 6 TrustChain multi-college Mocha tests.
+- 4 SHA-256 utility Mocha tests.
+- 3 TrustChain SHA-256 issuance integration tests.
+
+The three integration tests confirmed:
+1. A SHA-256 digest can be issued by a registered college and verified.
+2. A modified document produces a different digest and does not verify as the originally issued certificate.
+3. Revoking a SHA-256 certificate makes subsequent verification fail.
+
+The command reported `No contracts to compile`, which is consistent with no Solidity source changes being needed for this test run. The test run is user-confirmed; it does not constitute a production security audit or a public-network deployment.
+
+### Milestone status
+
+- [x] SHA-256 utility unit tests verified.
+- [x] SHA-256 + TrustChain issuance/verification/tamper/revocation integration tests verified.
+- [x] Full local suite: 18 passing (3 Solidity, 15 Mocha).
+
+### Next milestone
+
+Connect actual PDF file bytes—not just in-memory test bytes—to a local issuance/verification workflow. Keep this as a small milestone: read a PDF, hash its exact bytes with the existing utility, issue that hash through the existing authorized college flow, and verify the same file. Add tests for the file-to-hash boundary. Do not begin public Sepolia deployment or introduce a backend-held private key as part of this step.
+
 **End of TrustChain project context.**
