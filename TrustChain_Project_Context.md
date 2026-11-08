@@ -1253,3 +1253,38 @@ npx hardhat test
 ```
 
 Share the full output to verify the two new file-hashing tests and close the test checkpoint. Do not begin public deployment as part of this step.
+
+
+## User-verified milestone — 8 November 2026 (expanded test suite)
+
+The user confirmed that the expanded test suite passed after the local PDF issuance workflow was implemented.
+
+Command run:
+
+```powershell
+npx hardhat test
+```
+
+User confirmation: **all tests passed**.
+
+The expected suite at this checkpoint is 20 total tests:
+- 3 Solidity Counter tests.
+- 17 Mocha tests, including the two new disk-file hashing tests.
+
+The user did not provide the exact terminal summary in this message, so record the pass confirmation without inventing an exact timing or output line. The earlier 18-test run had an exact user-provided summary; this new confirmation closes the expanded-suite checkpoint.
+
+### Updated verified status
+
+- [x] Actual PDF read from disk and hashed using SHA-256.
+- [x] PDF hash issued through a registered demo college on local simulated TrustChain.
+- [x] Same PDF hash verified on-chain; valid and not revoked.
+- [x] Expanded Hardhat test suite confirmed passing by the user (expected 20 tests).
+- [ ] Design persistent backend and college wallet/signing boundary.
+- [ ] Decide secure off-chain document storage and metadata persistence.
+- [ ] Build a repeatable verification workflow for uploaded/presented files.
+- [ ] Sepolia deployment (not done; requires explicit readiness and approval).
+- [ ] Frontend, student/recruiter workflows and QR verification.
+
+### Next recommended milestone
+
+Move from the local script demonstration toward a backend/API design, but first define the trust boundary: the college should ideally sign issuance transactions with its own wallet, while the backend handles validation, file hashing, storage coordination, and metadata. Keep certificate files and student personal information off-chain. Do not introduce backend-held issuer private keys or deploy publicly without an explicit design decision and user approval.
