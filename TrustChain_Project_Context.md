@@ -1200,3 +1200,56 @@ Replace the environment variable value with the actual PDF path. Clear it after 
 The fix is committed and the context file is updated. The user must still pull and run the script. Do not mark the PDF-to-blockchain workflow as locally verified until successful terminal output is received.
 
 **End of TrustChain project context.**
+
+
+## User-verified milestone — 8 November 2026 (actual PDF → SHA-256 → local blockchain issuance)
+
+The user ran the corrected command successfully:
+
+```powershell
+npx hardhat run scripts/issuePdfCertificate.ts --network hardhatMainnet
+```
+
+### Confirmed terminal result
+
+- PDF read from: `E:\\trustchain\\certificates\\sample-certificate.pdf`
+- File size: `264583` bytes.
+- SHA-256: `0x4590bd6470e991d14356ad8988b50b59ccbc6ee213061a6e2bd339a9ae480235`
+- Local simulated TrustChain contract: `0x5FbDB2315678afecb367f032d93F642f64180aa3`
+- Demo college wallet: `0x70997970C51812dc3A010C7d01b50e0d17dc79C8`
+- Issuance transaction: `0x8dff559884b7146b5abbb13655c40782450449d7bb26b264e1170944fa1f5292`
+- Contract verification of the same PDF hash: `Certificate Valid: true`
+- Issuer returned by the contract: `0x70997970C51812dc3A010C7d01b50e0d17dc79C8`
+- Revoked: `false`
+- Script ended with: `PDF-to-blockchain demonstration completed successfully.`
+
+**Status: the actual on-disk PDF → SHA-256 → college-authorized issuance → on-chain verification workflow is now user-confirmed working on the local Hardhat simulated network.** This is stronger than the earlier in-memory integration tests because the script reads the actual PDF bytes from disk.
+
+### Important scope limitation
+
+The deployment is ephemeral and local to the Hardhat simulated network. The contract address and transaction hash above are useful as a local run record only; they are not a public Ethereum/Sepolia deployment and will not be persistent across fresh local runs. The PDF remains off-chain.
+
+### Updated milestone tracker
+
+- [x] Read the actual PDF file as binary bytes.
+- [x] Calculate SHA-256 over the exact PDF bytes.
+- [x] Register the demo college on the local simulated contract.
+- [x] Issue the PDF hash through the registered college account.
+- [x] Verify the same PDF hash successfully on-chain.
+- [x] Confirm the certificate is not revoked.
+- [ ] Run the expanded test suite and confirm the expected 20 total tests (3 Solidity + 17 Mocha). The prior 18-test suite is confirmed; the two new disk-file tests are not yet confirmed by a user test run.
+- [ ] Design the persistent backend and college wallet/signing boundary.
+- [ ] Decide secure off-chain document storage and metadata persistence.
+- [ ] Build a repeatable verification workflow for uploaded/presented files.
+- [ ] Sepolia deployment (not done; requires explicit readiness and approval).
+- [ ] Frontend, student/recruiter workflows and QR verification.
+
+### Next recommended action
+
+Run:
+
+```powershell
+npx hardhat test
+```
+
+Share the full output to verify the two new file-hashing tests and close the test checkpoint. Do not begin public deployment as part of this step.
