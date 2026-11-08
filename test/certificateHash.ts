@@ -1,5 +1,11 @@
 import { expect } from "chai";
-import { hashCertificateBytes } from "../src/utils/certificateHash.js";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  hashCertificateBytes,
+  hashCertificateFile,
+} from "../src/utils/certificateHash.js";
 
 describe("Certificate SHA-256 utility", function () {
   it("should match the standard SHA-256 test vector for 'abc'", function () {
@@ -34,5 +40,35 @@ describe("Certificate SHA-256 utility", function () {
     expect(hashCertificateBytes(original)).not.to.equal(
       hashCertificateBytes(modified)
     );
+  });
+
+  it("should read a PDF-like file and hash its exact bytes from disk", function () {
+    const directory = mkdtempSync(join(tmpdir(), "trustchain-"));
+    const filePath = join(directory, "sample-certificate.pdf");
+    const fileBytes = Buffer.from("%PDF-1.7\\nTrustChain test PDF bytes\\n", "utf8");
+
+    try {
+      writeFileSync(filePath, fileBytes);
+      const result = hashCertificateFile(filePath);
+
+      expect(result.fileSize).to.equal(fileBytes.length);
+      expect(result.hash).to.equal(hashCertificateBytes(readFileSync(filePath)));
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
+  it("should reject an empty certificate file", function () {
+    const directory = mkdtempSync(join(tmpdir(), "trustchain-"));
+    const filePath = join(directory, "empty.pdf");
+
+    try {
+      writeFileSync(filePath, Buffer.alloc(0));
+      expect(() => hashCertificateFile(filePath)).to.throw(
+        "Certificate file is empty"
+      );
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 });
