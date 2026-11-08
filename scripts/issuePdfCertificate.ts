@@ -1,10 +1,22 @@
+import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { network } from "hardhat";
 import { hashCertificateFile } from "../src/utils/certificateHash.js";
 
 async function main() {
-  const inputPath = process.argv[2] ?? "certificates/sample-certificate.pdf";
+  // Hardhat 3 reserves process.argv entries for its own CLI command.
+  // Use CERTIFICATE_PATH for a custom file; otherwise use the project sample.
+  const inputPath =
+    process.env.CERTIFICATE_PATH?.trim() ||
+    "certificates/sample-certificate.pdf";
   const filePath = resolve(process.cwd(), inputPath);
+
+  if (!existsSync(filePath)) {
+    throw new Error(
+      "Certificate file not found: " + filePath + "\n" +
+      "Place the PDF at certificates/sample-certificate.pdf or set CERTIFICATE_PATH."
+    );
+  }
 
   console.log("\nReading certificate file...");
   const { hash, fileSize } = hashCertificateFile(filePath);
