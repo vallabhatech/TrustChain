@@ -15,7 +15,7 @@ async function main() {
 
   // This command intentionally uses a fresh local simulated chain.
   const { ethers } = await network.create();
-  const [owner, college] = await ethers.getSigners();
+  const [, college] = await ethers.getSigners();
 
   console.log("\\nDeploying TrustChain to the local simulated network...");
   const trustChain = await ethers.deployContract("TrustChain");
