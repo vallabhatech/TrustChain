@@ -1,9 +1,14 @@
 
 import { network } from "hardhat";
+import { hashCertificateBytes } from "../src/utils/certificateHash.js";
 
 async function main() {
   // Connect to the selected Hardhat network
   const { ethers } = await network.create();
+
+  // This script is a local demonstration only.
+  const { chainId } = await ethers.provider.getNetwork();
+  if (chainId !== 31337n) throw new Error("Use the Ignition module for public-network deployments.");
 
   // Deploy TrustChain
   console.log("\nDeploying TrustChain...");
@@ -19,9 +24,9 @@ async function main() {
   // Create a sample certificate hash
   const certificateId = "TC-2026-001";
 
-  const certificateHash = ethers.keccak256(
-    ethers.toUtf8Bytes(certificateId)
-  );
+  const certificateHash = hashCertificateBytes(Buffer.from(certificateId));
+  const [college] = await ethers.getSigners();
+  await (await trustChain.registerCollege(college.address, "Demo College")).wait();
 
   console.log("\nCertificate ID:", certificateId);
   console.log("Certificate Hash:", certificateHash);

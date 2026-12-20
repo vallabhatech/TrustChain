@@ -7,7 +7,7 @@ const router = Router();
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 10 * 1024 * 1024,
+    fileSize: 4 * 1024 * 1024,
     files: 1,
   },
 });
@@ -19,7 +19,7 @@ router.post("/hash", (req, res, next) => {
     if (error) {
       if (error instanceof Error && error.message === "File too large") {
         return res.status(413).json({
-          error: "Certificate exceeds the 10 MB upload limit.",
+          error: "Certificate exceeds the 4 MiB upload limit.",
         });
       }
 

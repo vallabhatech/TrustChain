@@ -27,6 +27,8 @@ async function main() {
 
   // This command intentionally uses a fresh local simulated chain.
   const { ethers } = await network.create();
+  const { chainId } = await ethers.provider.getNetwork();
+  if (chainId !== 31337n) throw new Error("This PDF demonstration requires a local simulated network.");
   const [, college] = await ethers.getSigners();
 
   console.log("\nDeploying TrustChain to the local simulated network...");
