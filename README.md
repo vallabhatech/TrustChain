@@ -4,6 +4,10 @@ Certificate integrity prototype using Solidity, Hardhat 3, ethers, TypeScript an
 
 The web demo generates a SHA-256 fingerprint of a PDF. It does **not** claim that a document is authentic: public-chain issuance and verification are separate contract operations, not connected to this web API yet. Uploads are processed in memory and are not stored by the application.
 
+**Live demo:** https://mahi-roan.vercel.app
+
+**Health:** https://mahi-roan.vercel.app/health
+
 ## Architecture
 
 ```mermaid
@@ -26,7 +30,7 @@ flowchart TD
 
 ## Local setup
 
-Use Node 22.13+ (Node 22 LTS in CI), npm, and Git.
+Use Node 22.13 or later within Node 22 LTS, npm, and Git.
 
 ```sh
 npm ci
